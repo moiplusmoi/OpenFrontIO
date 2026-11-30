@@ -62,9 +62,10 @@ void main() {
 
   vLocalPos = aPos - 0.5;
 
-  // Atlas UV: icons stay the same world size regardless of shape scaling,
-  // and are further shrunk by per-shape iconFill (0-1) to add padding inside the frame.
-  float uvExpand = shapeScale / uIconFills[shapeIdx];
+  // Atlas UV: the icon is laid out in shape-local units, so it shrinks with the
+  // shape (shapeScale) and keeps its padding inside the frame (iconFill).
+  // Dividing by shapeScale here would make the icon overflow a small shape.
+  float uvExpand = 1.0 / uIconFills[shapeIdx];
   float scaledX = 0.5 + (aPos.x - 0.5) * uvExpand;
   float scaledY = 0.5 + (aPos.y - 0.5) * uvExpand;
   float colU = (aInst1.x + scaledX) / float(ATLAS_COLS);

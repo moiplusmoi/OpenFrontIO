@@ -132,7 +132,8 @@ float shapeSDF(vec2 p, float R) {
 void main() {
   float dist = length(vLocalPos);
   float radius = 0.45;
-  float borderWidth = 0.06 / vShapeScale;
+  // Local units: the contour scales with the shape instead of staying fixed in world space.
+  float borderWidth = 0.06;
 
   float sdf = shapeSDF(vLocalPos, radius);
   float fw = fwidth(dist);
