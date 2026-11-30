@@ -139,6 +139,9 @@ Object.freeze(EMPTY_ATTACK_UPDATES);
 Object.freeze(EMPTY_ALLIANCE_VIEWS);
 Object.freeze(EMPTY_EMOJIS);
 
+/** A mine clicked within this many tiles of a vein goes on that vein. */
+const MINE_SNAP_RADIUS = 3;
+
 export class PlayerImpl implements Player {
   // GalloFront technologies. Both are replaced, never mutated, so the
   // update diff can compare by identity.
@@ -1824,14 +1827,26 @@ export class PlayerImpl implements Player {
   }
 
   /** A mine sits on an owned land deposit that no other mine uses. */
+  /**
+   * A mine goes on the free deposit tile of an owned vein nearest to the click,
+   * within MINE_SNAP_RADIUS: a click next to a vein still places the mine.
+   */
   mineSpawn(tile: TileRef): TileRef | false {
-    if (!this.mg.isLand(tile)) return false;
-    if (this.mg.ownerID(tile) !== this.smallID()) return false;
-    if (this.mg.depositAt(tile) === undefined) return false;
-    if (this.mg.units(UnitType.Mine).some((m) => m.tile() === tile)) {
-      return false;
+    const veinTiles = Array.from(
+      this.mg.bfs(tile, manhattanDistFN(tile, MINE_SNAP_RADIUS)),
+    )
+      .filter((t) => this.mg.depositAt(t) !== undefined)
+      .sort(
+        (a, b) =>
+          this.mg.manhattanDist(a, tile) - this.mg.manhattanDist(b, tile),
+      );
+    for (const t of veinTiles) {
+      if (!this.mg.isLand(t)) continue;
+      if (this.mg.ownerID(t) !== this.smallID()) continue;
+      if (this.mg.units(UnitType.Mine).some((m) => m.tile() === t)) continue;
+      return t;
     }
-    return tile;
+    return false;
   }
 
   landBasedUnitSpawn(tile: TileRef): TileRef | false {

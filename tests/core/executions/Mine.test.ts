@@ -38,23 +38,36 @@ describe("resource deposits", () => {
     expect([...other.keys()]).not.toEqual([...game.deposits().keys()]);
   });
 
-  test("deposits sit on land, never next to each other, at least six", async () => {
+  test("deposits sit on land, at least six, and a vein holds one resource", async () => {
     const { game } = await landGame();
     const tiles = [...game.deposits().keys()];
     expect(tiles.length).toBeGreaterThanOrEqual(6);
     for (const tile of tiles) {
       expect(game.isLand(tile)).toBe(true);
-      expect(
-        game
-          .map()
-          .neighbors(tile)
-          .some((n) => game.depositAt(n)),
-      ).toBe(false);
+      for (const n of game.map().neighbors(tile)) {
+        const held = game.depositAt(n);
+        if (held !== undefined) expect(held).toBe(game.depositAt(tile));
+      }
     }
   });
 });
 
 describe("mines", () => {
+  test("a mine clicked next to an owned vein goes on the vein", async () => {
+    const { game, p1 } = await landGame();
+    const [deposit] = game.deposits().keys();
+    p1.conquer(deposit);
+    const beside = game
+      .map()
+      .neighbors(deposit)
+      .find((n) => game.depositAt(n) === undefined && game.isLand(n))!;
+    game.addExecution(new ConstructionExecution(p1, UnitType.Mine, beside));
+    executeTicks(game, 2);
+    const mines = p1.units(UnitType.Mine);
+    expect(mines.length).toBe(1);
+    expect(game.depositAt(mines[0].tile())).not.toBeUndefined();
+  });
+
   test("a mine cannot go on a deposit the player does not own", async () => {
     const { game, p1 } = await landGame();
     const [deposit] = game.deposits().keys();

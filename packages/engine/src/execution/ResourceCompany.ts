@@ -2,6 +2,7 @@ import {
   RESOURCE_TYPES,
   ResourceType,
   Structures,
+  UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { Game, Player, Unit } from "../game/Game";
 import {
@@ -13,6 +14,8 @@ import {
 export const COMPANY_INTERVAL_TICKS = 100;
 /** A structure holding more than this of a resource has a surplus to ship. */
 export const SURPLUS_ABOVE = 60;
+/** A mine keeps this much of each resource in its own stock, always. */
+export const MINE_RESERVE = 100;
 /** A destination holding less than this of a resource needs it. */
 export const NEED_BELOW = 40;
 /** How much one automatic convoy carries. */
@@ -35,7 +38,10 @@ export function runResourceCompanies(mg: Game, player: Player): void {
     if (!src.isActive() || src.isUnderConstruction()) continue;
     for (const resource of RESOURCE_TYPES) {
       if (sent >= MAX_CONVOYS_PER_RUN) return;
-      if (src.stock(resource) <= SURPLUS_ABOVE) continue;
+      // A mine keeps its reserve; other structures ship above the surplus line.
+      const keep = src.type() === UnitType.Mine ? MINE_RESERVE : SURPLUS_ABOVE;
+      const load = Math.min(COMPANY_LOAD, src.stock(resource) - keep);
+      if (load <= 0) continue;
       const dst = findDestination(mg, player, src, resource);
       if (dst === null) continue;
       mg.addExecution(
@@ -44,7 +50,7 @@ export function runResourceCompanies(mg: Game, player: Player): void {
           src.id(),
           dst.unit.id(),
           resource,
-          COMPANY_LOAD,
+          load,
           dst.mode,
         ),
       );

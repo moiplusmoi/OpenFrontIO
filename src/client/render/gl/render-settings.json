@@ -129,11 +129,11 @@
     "iconGrowZoom": 7,
     "shapes": {
       "City": {
-        "scale": 0.7,
+        "scale": 1,
         "iconFill": 0.85
       },
       "Port": {
-        "scale": 0.75,
+        "scale": 1.08,
         "iconFill": 0.85
       },
       "Factory": {
