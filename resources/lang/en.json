@@ -971,6 +971,8 @@
     "spy_reveal": "Your spy revealed {name}'s secrets",
     "spy_sabotage": "Your spy sabotaged {name}'s {unit}",
     "spy_steal": "Your spy stole {gold} gold from {name}",
+    "structure_captured": "Your {unit} was captured by {name}!",
+    "structure_lost_alert": "One of your structures was captured!",
     "trade_ship_captured": "Your trade ship was captured by {name}",
     "unit_destroyed": "Your {unit} was destroyed",
     "unit_voluntarily_deleted": "Unit voluntarily deleted",

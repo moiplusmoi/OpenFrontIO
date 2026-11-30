@@ -686,6 +686,8 @@ export enum MessageType {
   AIRCRAFT_SHOT_DOWN,
   // GalloFront: a city or port has run out of a resource.
   RESOURCE_SHORT,
+  // GalloFront: one of a player's structures was captured by another player.
+  STRUCTURE_CAPTURED,
 }
 
 // Message categories used for filtering events in the EventsDisplay
@@ -734,6 +736,7 @@ export const MESSAGE_TYPE_CATEGORIES: Record<MessageType, MessageCategory> = {
   [MessageType.FIGHTER_INTERCEPT]: MessageCategory.ATTACK,
   [MessageType.AIRCRAFT_SHOT_DOWN]: MessageCategory.ATTACK,
   [MessageType.RESOURCE_SHORT]: MessageCategory.TRADE,
+  [MessageType.STRUCTURE_CAPTURED]: MessageCategory.ATTACK,
 } as const;
 
 /**

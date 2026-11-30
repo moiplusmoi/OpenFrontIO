@@ -646,6 +646,8 @@ export function getMessageTypeClasses(type: MessageType): string {
       return severityColors["fail"];
     case MessageType.RESOURCE_SHORT: // GalloFront: a city or port ran out
       return severityColors["warn"];
+    case MessageType.STRUCTURE_CAPTURED: // GalloFront: my structure was taken
+      return severityColors["fail"];
     case MessageType.ATTACK_CANCELLED:
     case MessageType.ATTACK_REQUEST:
     case MessageType.DONATION_SENT:

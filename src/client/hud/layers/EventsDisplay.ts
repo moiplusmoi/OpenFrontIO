@@ -106,6 +106,7 @@ const RAW_UNIT_TRANSLATION_KEYS: Readonly<Record<string, string>> = {
 const RAW_UNIT_MESSAGES: ReadonlySet<string> = new Set([
   "events_display.spy_sabotage",
   "events_display.sabotaged",
+  "events_display.structure_captured",
   "events_display.fighter_intercept",
   "events_display.aircraft_shot_down",
 ]);
@@ -362,6 +363,17 @@ export class EventsDisplay extends LitElement implements Controller {
         return;
       case MessageType.AIR_RAID:
         if (message === "events_display.air_raid") haptic("raid");
+        return;
+      case MessageType.STRUCTURE_CAPTURED:
+        // A conquered land takes its structures one by one: the alert is
+        // rate-limited, so the buzz follows it and does not repeat.
+        if (
+          raiseGameAlert(
+            "attack",
+            translateText("events_display.structure_lost_alert"),
+          )
+        )
+          haptic("attack");
         return;
       case MessageType.RESOURCE_SHORT:
         haptic("short");

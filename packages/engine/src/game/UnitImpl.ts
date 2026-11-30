@@ -12,6 +12,7 @@ import {
   WarshipState,
   isNavalCombatant,
   ResourceType,
+  Structures,
 } from "@openfront/engine-api/game/GameTypes";
 import {
   GameUpdateType,
@@ -301,6 +302,23 @@ export class UnitImpl implements Unit {
       case UnitType.TransportShip:
         this.mg.stats().boatCapturedTroops(newOwner, this._owner);
         break;
+    }
+    // GalloFront: the loser hears about a structure taken by an enemy. A team
+    // transfer and a player already gone (conquest takes the whole roster at
+    // once) stay silent.
+    if (
+      Structures.has(this._type) &&
+      this._owner.isAlive() &&
+      !this._owner.isOnSameTeam(newOwner)
+    ) {
+      this.mg.displayMessage(
+        "events_display.structure_captured",
+        MessageType.STRUCTURE_CAPTURED,
+        this._owner.id(),
+        undefined,
+        { unit: this._type, name: newOwner.displayName() },
+        this.id(),
+      );
     }
     this._lastOwner = this._owner;
     this._lastOwner._units = this._lastOwner._units.filter((u) => u !== this);
