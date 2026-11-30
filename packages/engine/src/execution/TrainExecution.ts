@@ -94,8 +94,11 @@ export class TrainExecution implements Execution {
     }
     const startTile = this.train.tile();
     if (pathTiles.length === 0 || pathTiles[0] !== startTile) {
+      // The train starts on pathTiles[0] (the start tile), one step before the
+      // first rail tile: its position is pathIndex + currentTile = 0.
       pathTiles.unshift(startTile);
       this.pathIndex = 1;
+      this.currentTile = -1;
     }
     this.pathTiles = pathTiles;
 
@@ -210,14 +213,16 @@ export class TrainExecution implements Execution {
     if (!this.currentRailroad) {
       return;
     }
-    let tileToSave: number = from;
-    for (
-      let i = 0;
-      i < speed && tileToSave < this.currentRailroad.getTiles().length;
-      i++
-    ) {
-      this.saveTile(this.currentRailroad.getTiles()[tileToSave]);
-      tileToSave = tileToSave + 1;
+    const tiles = this.currentRailroad.getTiles();
+    for (let i = 0; i < speed; i++) {
+      const index = from + i;
+      if (index < 0) {
+        // Before the first rail tile: the start tile, kept in the plan.
+        this.saveTile(this.pathTiles[this.pathIndex + index]);
+        continue;
+      }
+      if (index >= tiles.length) break;
+      this.saveTile(tiles[index]);
     }
   }
 
