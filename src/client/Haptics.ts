@@ -11,7 +11,8 @@ export type HapticCue =
   | "capital_lost"
   | "research"
   | "spy_captured"
-  | "raid";
+  | "raid"
+  | "short";
 
 // Patterns in ms (vibrate, pause, vibrate...).
 const PATTERNS: Readonly<Record<HapticCue, readonly number[]>> = {
@@ -21,6 +22,7 @@ const PATTERNS: Readonly<Record<HapticCue, readonly number[]>> = {
   research: [30],
   spy_captured: [50, 50, 50, 50, 50],
   raid: [120, 50, 120],
+  short: [40, 80, 40],
 };
 
 let userSettings: UserSettings | null = null;

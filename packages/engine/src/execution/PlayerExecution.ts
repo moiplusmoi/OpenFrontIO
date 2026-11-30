@@ -151,10 +151,14 @@ export class PlayerExecution implements Execution {
     if (this.mg!.ticks() % this.config.cityFoodIntervalTicks() === 0) {
       for (const eater of this.player.units(UnitType.City, UnitType.Port)) {
         for (const type of RESOURCE_TYPES) {
+          const before = eater.stock(type);
           eater.takeStock(
             type,
             this.config.upkeepPerInterval(eater.type(), type),
           );
+          if (before > 0 && eater.stock(type) === 0) {
+            this.mg!.resourceRanOut(this.player, type, eater);
+          }
         }
       }
     }

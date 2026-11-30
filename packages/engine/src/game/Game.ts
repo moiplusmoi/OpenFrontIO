@@ -726,6 +726,8 @@ export interface Game extends GameLike {
   conquerPlayer(conqueror: Player, conquered: Player): void;
   /** GalloFront: the victim's capital city was captured (conqueror) or destroyed (null). */
   capitalFallen(victim: Player, conqueror: Player | null): void;
+  /** GalloFront: a city or port of `owner` has just run out of `type`. */
+  resourceRanOut(owner: Player, type: ResourceType, unit: Unit): void;
   /** GalloFront: current season (null when seasons are disabled). */
   season(): Season | null;
   /** GalloFront: ticks since the tile's defence block last changed hands. */

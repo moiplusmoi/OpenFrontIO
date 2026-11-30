@@ -684,6 +684,8 @@ export enum MessageType {
   PARADROP_INBOUND,
   FIGHTER_INTERCEPT,
   AIRCRAFT_SHOT_DOWN,
+  // GalloFront: a city or port has run out of a resource.
+  RESOURCE_SHORT,
 }
 
 // Message categories used for filtering events in the EventsDisplay
@@ -731,6 +733,7 @@ export const MESSAGE_TYPE_CATEGORIES: Record<MessageType, MessageCategory> = {
   [MessageType.PARADROP_INBOUND]: MessageCategory.ATTACK,
   [MessageType.FIGHTER_INTERCEPT]: MessageCategory.ATTACK,
   [MessageType.AIRCRAFT_SHOT_DOWN]: MessageCategory.ATTACK,
+  [MessageType.RESOURCE_SHORT]: MessageCategory.TRADE,
 } as const;
 
 /**

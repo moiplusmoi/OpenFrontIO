@@ -78,6 +78,8 @@ const TIER_1_TYPES: ReadonlySet<MessageType> = new Set([
   MessageType.PARADROP_INBOUND,
   MessageType.FIGHTER_INTERCEPT,
   MessageType.AIRCRAFT_SHOT_DOWN,
+  // GalloFront: a city or port has run out of a resource
+  MessageType.RESOURCE_SHORT,
 ]);
 
 /**
@@ -360,6 +362,10 @@ export class EventsDisplay extends LitElement implements Controller {
         return;
       case MessageType.AIR_RAID:
         if (message === "events_display.air_raid") haptic("raid");
+        return;
+      case MessageType.RESOURCE_SHORT:
+        haptic("short");
+        raiseGameAlert("shortage", translateText(message));
         return;
       default:
         return;

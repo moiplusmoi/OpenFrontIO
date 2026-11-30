@@ -1695,6 +1695,22 @@ export class GameImpl implements Game {
     }
   }
 
+  resourceRanOut(owner: Player, type: ResourceType, unit: Unit): void {
+    const message: Record<ResourceType, string> = {
+      [ResourceType.Food]: "events_display.food_short",
+      [ResourceType.Metal]: "events_display.metal_short",
+      [ResourceType.Oil]: "events_display.oil_short",
+    };
+    this.displayMessage(
+      message[type],
+      MessageType.RESOURCE_SHORT,
+      owner.id(),
+      undefined,
+      undefined,
+      unit.id(),
+    );
+  }
+
   conquerPlayer(conqueror: Player, conquered: Player) {
     if (conquered.isDisconnected() && conqueror.isOnSameTeam(conquered)) {
       const ships = conquered

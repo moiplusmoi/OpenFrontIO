@@ -5,7 +5,7 @@
  * ALERT_COOLDOWN_MS so a volley of attacks doesn't flash the screen
  * continuously; haptics are left to the callers.
  */
-export type GameAlertKind = "attack" | "inbound";
+export type GameAlertKind = "attack" | "inbound" | "shortage";
 
 export const GAME_ALERT_FRAME_EVENT = "game-alert-frame";
 export const ALERT_COOLDOWN_MS = 5_000;
@@ -14,6 +14,7 @@ export const ALERT_TOAST_DURATION_MS = 4_000;
 const ALERT_COLOR: Readonly<Record<GameAlertKind, "red" | "yellow">> = {
   attack: "red",
   inbound: "yellow",
+  shortage: "yellow",
 };
 
 let lastAlertAt = -Infinity;

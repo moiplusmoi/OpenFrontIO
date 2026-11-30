@@ -1,9 +1,11 @@
 import {
+  MessageType,
   PlayerInfo,
   PlayerType,
   ResourceType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { GameUpdateType } from "@openfront/engine-api/game/GameUpdates";
 import { SpawnExecution } from "@openfront/engine/execution/SpawnExecution";
 import { Game, Player } from "@openfront/engine/game/Game";
 import { setup } from "../../util/Setup";
@@ -73,5 +75,22 @@ describe("city and port upkeep", () => {
 
     expect(fullySupplied).toBeGreaterThan(0n);
     expect(halfSupplied).toBeLessThan(fullySupplied);
+  });
+
+  test("a city that runs out of oil tells its owner, once", async () => {
+    const { game: g, p1 } = await game();
+    const city = p1.buildUnit(UnitType.City, g.ref(10, 10), {});
+    city.takeStock(ResourceType.Oil, city.stock(ResourceType.Oil) - 1);
+
+    const shorts: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      const updates = g.executeNextTick();
+      for (const e of updates[GameUpdateType.DisplayEvent] ?? []) {
+        if (e.messageType === MessageType.RESOURCE_SHORT)
+          shorts.push(e.message);
+      }
+    }
+    expect(shorts).toEqual(["events_display.oil_short"]);
+    expect(city.stock(ResourceType.Oil)).toBe(0);
   });
 });

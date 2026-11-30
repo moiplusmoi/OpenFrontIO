@@ -644,6 +644,8 @@ export function getMessageTypeClasses(type: MessageType): string {
     case MessageType.AIR_RAID: // GalloFront aviation (the raider's copy is
     case MessageType.AIRCRAFT_SHOT_DOWN: // recoloured green by EventsDisplay)
       return severityColors["fail"];
+    case MessageType.RESOURCE_SHORT: // GalloFront: a city or port ran out
+      return severityColors["warn"];
     case MessageType.ATTACK_CANCELLED:
     case MessageType.ATTACK_REQUEST:
     case MessageType.DONATION_SENT:
