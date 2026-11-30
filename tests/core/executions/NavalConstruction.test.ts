@@ -94,6 +94,9 @@ describe("player-ordered naval construction", () => {
   test("a submarine is refused without the oil it costs", async () => {
     const { game, p1 } = await seaGame();
     grant(p1, TechId.Eco1, TechId.Eco2, TechId.Eco3);
+    // Ports start with a reserve of oil: drain it so the submarine is short.
+    for (const u of p1.units())
+      u.takeStock(ResourceType.Oil, u.stock(ResourceType.Oil));
 
     game.addExecution(
       new ConstructionExecution(p1, UnitType.Submarine, game.ref(WATER_X, ROW)),

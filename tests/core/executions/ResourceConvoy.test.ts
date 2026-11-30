@@ -1,5 +1,6 @@
 import {
   PlayerInfo,
+  RESOURCE_TYPES,
   PlayerType,
   ResourceType,
   TechId,
@@ -16,6 +17,12 @@ import type { TileRef } from "@openfront/engine-api/game/GameMap";
 import { setup } from "../../util/Setup";
 import { expectSnapshotRoundTrip } from "../../util/Snapshot";
 import { executeTicks } from "../../util/utils";
+
+// Cities and ports start with a reserve of every resource; these tests start empty.
+function empty(u: Unit): Unit {
+  for (const t of RESOURCE_TYPES) u.takeStock(t, u.stock(t));
+  return u;
+}
 
 // Convoys move a stock from one owned structure to another. Each mode has its
 // own route: rail between stations, sea between ports, air between airports.
@@ -80,8 +87,8 @@ describe("resource convoys by rail", () => {
   test("a train carries oil from one city to another and the stock moves", async () => {
     const { game: g, p1 } = await game(PLAINS);
     own(g, p1, 0, 0, 60, 60);
-    const from = p1.buildUnit(UnitType.City, g.ref(10, 10), {});
-    const to = p1.buildUnit(UnitType.City, g.ref(30, 12), {});
+    const from = empty(p1.buildUnit(UnitType.City, g.ref(10, 10), {}));
+    const to = empty(p1.buildUnit(UnitType.City, g.ref(30, 12), {}));
     g.addExecution(
       new TrainStationExecution(from, true),
       new TrainStationExecution(to),
@@ -119,7 +126,7 @@ describe("resource convoys by sea", () => {
     }
     g.addExecution(new ConstructionExecution(p1, UnitType.Port, at));
     executeTicks(g, 3);
-    const [from] = p1.units(UnitType.Port);
+    const [from] = p1.units(UnitType.Port).map(empty);
     const water = g.getWaterComponent(from.tile());
     let toTile: TileRef | undefined;
     for (
@@ -149,7 +156,7 @@ describe("resource convoys by sea", () => {
     expect(toTile, "a second shore on the same sea").toBeDefined();
     g.addExecution(new ConstructionExecution(p1, UnitType.Port, toTile!));
     executeTicks(g, 3);
-    const to = p1.units(UnitType.Port).find((u) => u !== from)!;
+    const to = empty(p1.units(UnitType.Port).find((u) => u !== from)!);
 
     from.addStock(ResourceType.Metal, 30);
     convoy(g, p1, from, to, ResourceType.Metal, 30, "sea");
@@ -178,7 +185,7 @@ describe("resource convoy interception", () => {
     }
     g.addExecution(new ConstructionExecution(p1, UnitType.Port, at));
     executeTicks(g, 3);
-    const [from] = p1.units(UnitType.Port);
+    const [from] = p1.units(UnitType.Port).map(empty);
     const water = g.getWaterComponent(from.tile());
     let to: Unit | undefined;
     let enemyTile: TileRef | undefined;
@@ -207,6 +214,7 @@ describe("resource convoy interception", () => {
           g.addExecution(new ConstructionExecution(p1, UnitType.Port, t));
           executeTicks(g, 3);
           to = p1.units(UnitType.Port).find((u) => u !== from);
+          if (to) empty(to);
         }
       }
     }

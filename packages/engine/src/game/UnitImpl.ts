@@ -88,9 +88,15 @@ export class UnitImpl implements Unit {
     params: AllUnitParams = {},
   ) {
     this._lastTile = _tile;
-    // A city starts with a reserve of food, so it is not hungry at the first tick.
-    if (_type === UnitType.City) {
-      this._stock = { ...this._stock, Food: mg.config().cityStartingFood() };
+    // Cities and ports start with a reserve of each resource, so they are not short at the first tick.
+    if (_type === UnitType.City || _type === UnitType.Port) {
+      const config = mg.config();
+      this._stock = {
+        // same key order as the snapshot schema: Oil, Metal, Food
+        Oil: config.startingStock(ResourceType.Oil),
+        Metal: config.startingStock(ResourceType.Metal),
+        Food: config.startingStock(ResourceType.Food),
+      };
     }
     this._health = toInt(this.mg.unitInfo(_type).maxHealth ?? 1);
     this._targetTile =

@@ -2,6 +2,7 @@ import { GameMap, TileRef } from "@openfront/engine-api/game/GameMap";
 import {
   Cell,
   PlayerType,
+  RESOURCE_TYPES,
   Structures,
   ResourceType,
   UnitType,
@@ -145,17 +146,23 @@ export class PlayerExecution implements Execution {
       (this.config.goldAdditionRate(this.player, season) *
         BigInt(this.config.worldEventGoldPct(event))) /
       100n;
-    // GalloFront food: cities eat from their own stock. Only the fed share of
-    // the cities earns the workers' gold.
-    const cities = this.player.units(UnitType.City);
-    const interval = this.config.cityFoodIntervalTicks();
-    if (cities.length > 0) {
-      if (this.mg!.ticks() % interval === 0) {
-        for (const city of cities) {
-          city.takeStock(ResourceType.Food, this.config.cityFoodPerInterval());
+    // GalloFront upkeep: cities and ports burn their own stock. Only the cities
+    // that hold every resource they need earn the workers' gold.
+    if (this.mg!.ticks() % this.config.cityFoodIntervalTicks() === 0) {
+      for (const eater of this.player.units(UnitType.City, UnitType.Port)) {
+        for (const type of RESOURCE_TYPES) {
+          eater.takeStock(
+            type,
+            this.config.upkeepPerInterval(eater.type(), type),
+          );
         }
       }
-      const fed = cities.filter((c) => c.stock(ResourceType.Food) > 0).length;
+    }
+    const cities = this.player.units(UnitType.City);
+    if (cities.length > 0) {
+      const fed = cities.filter((c) =>
+        RESOURCE_TYPES.every((t) => c.stock(t) > 0),
+      ).length;
       goldFromWorkers = (goldFromWorkers * BigInt(fed)) / BigInt(cities.length);
     }
     this.player.addGold(goldFromWorkers);

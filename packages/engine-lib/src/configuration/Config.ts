@@ -252,16 +252,30 @@ export class Config {
   }
 
   // ---- GalloFront resources ----
-  /** Food a city starts with; a city with none is hungry and earns less gold. */
-  cityStartingFood(): number {
+  /**
+   * What a structure starts with, per resource. Cities and ports start with a
+   * reserve so they are not short at the first tick.
+   */
+  startingStock(type: ResourceType): number {
     return 150;
   }
 
-  /** A city eats this much food every this many ticks. */
-  cityFoodPerInterval(): number {
-    return 1;
+  /** Food a city starts with; a city with none is hungry and earns less gold. */
+  cityStartingFood(): number {
+    return this.startingStock(ResourceType.Food);
   }
 
+  /**
+   * What a city or port burns of a resource every upkeep interval. A city
+   * burns all three kinds (food, metal, oil); a port burns metal and oil.
+   */
+  upkeepPerInterval(unit: UnitType, type: ResourceType): number {
+    if (unit === UnitType.City) return 1;
+    if (unit === UnitType.Port && type !== ResourceType.Food) return 1;
+    return 0;
+  }
+
+  /** Ticks between two rounds of upkeep. */
   cityFoodIntervalTicks(): number {
     return 100;
   }
